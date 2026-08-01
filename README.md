@@ -76,16 +76,3 @@ All three are rule-based (explainable, zero-cost, no external API), and each
 file is structured so it could be swapped for a trained model or an LLM API
 call later without touching the routes.
 
-## Talking points for interviews
-- "I designed two distinct user roles — Public and Authority — with an
-  invite-code gate so only verified officials can register as Authority."
-- "Duplicate detection uses the Haversine formula to compute real-world
-  distance between GPS coordinates, not just naive lat/lng comparison."
-- "The priority score isn't just 'most upvoted' — it blends severity,
-  demand, and neglect time, similar to how real triage systems work."
-- "Photos are stored as base64 for simplicity in this portfolio version; in
-  production I'd swap to Cloudinary/S3 — the schema already isolates that as
-  a single field, so the change is localized."
-- "Every issue query is `req.user`-scoped where relevant, and status changes
-  are gated by an `authorityOnly` middleware — a public user can't fake being
-  an authority just by knowing a route."
