@@ -2,7 +2,7 @@
 
 ![MERN](https://img.shields.io/badge/stack-MERN-2f855a) ![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-live-brightgreen)
 
-**🔗 Live demo:** _add your Vercel URL here once deployed_
+**🔗 Live demo: https://civicfix-gules-one.vercel.app** 
 **📸 Screenshots:** _add 2-3 screenshots here (feed, report form, admin dashboard)_
 
 A full-stack MERN application where residents report local civic issues
