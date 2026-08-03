@@ -3,7 +3,18 @@
 ![MERN](https://img.shields.io/badge/stack-MERN-2f855a) ![License](https://img.shields.io/badge/license-MIT-blue) ![Status](https://img.shields.io/badge/status-live-brightgreen)
 
 **🔗 Live demo: https://civicfix-gules-one.vercel.app** 
-**📸 Screenshots:** _add 2-3 screenshots here (feed, report form, admin dashboard)_
+**📸 Screenshots:** see below
+
+### Screenshots
+
+**Public feed**
+![Feed](./screenshots/feed.png)
+
+**Reporting an issue**
+![Report Form](./screenshots/report-form.png)
+
+**Authority admin dashboard**
+![Admin Dashboard](./screenshots/admin-dashboard.png)
 
 A full-stack MERN application where residents report local civic issues
 (potholes, garbage, broken streetlights, etc.) with a photo and map pin, and
