@@ -11,8 +11,8 @@ const router = express.Router();
 // Attach priority score/tier to a plain issue object for API responses
 function withPriority(issueDoc) {
   const issue = issueDoc.toObject ? issueDoc.toObject() : issueDoc;
-  const { score, tier, daysOpen } = scoreIssue(issue);
-  return { ...issue, priorityScore: score, priorityTier: tier, daysOpen };
+  const { score, tier, daysOpen, slaDays, isOverdue, daysRemaining } = scoreIssue(issue);
+  return { ...issue, priorityScore: score, priorityTier: tier, daysOpen, slaDays, isOverdue, daysRemaining };
 }
 
 // ---------- Public (auth required, any role) ----------
@@ -164,6 +164,7 @@ router.put("/:id/status", authorityOnly, async (req, res) => {
   issue.status = status;
   if (status === "Resolved" && resolutionPhoto) {
     issue.resolutionPhoto = resolutionPhoto;
+    issue.resolvedAt = new Date();
     const reporter = await User.findById(issue.reporter);
     if (reporter) {
       reporter.points += 10; // bonus points to the original reporter when resolved
@@ -172,6 +173,43 @@ router.put("/:id/status", authorityOnly, async (req, res) => {
   }
   await issue.save();
   res.json(withPriority(issue));
+});
+
+// POST /api/issues/:id/reopen — reporter (or an upvoter) can reopen a Resolved
+// issue within 3 days if the fix wasn't real. Accountability check on the
+// authority's "Resolved" claim, instead of just trusting the status change.
+const REOPEN_WINDOW_DAYS = 3;
+
+router.post("/:id/reopen", async (req, res) => {
+  const { reason } = req.body;
+  if (!reason?.trim()) return res.status(400).json({ message: "Please explain why this isn't actually fixed." });
+
+  const issue = await Issue.findById(req.params.id);
+  if (!issue) return res.status(404).json({ message: "Issue not found" });
+  if (issue.status !== "Resolved") return res.status(400).json({ message: "Only Resolved issues can be reopened." });
+
+  const userId = req.user._id.toString();
+  const isReporter = issue.reporter.toString() === userId;
+  const isUpvoter = issue.upvotes.some((id) => id.toString() === userId);
+  if (!isReporter && !isUpvoter) {
+    return res.status(403).json({ message: "Only the original reporter or someone who upvoted this can reopen it." });
+  }
+
+  const daysSinceResolved = issue.resolvedAt
+    ? (Date.now() - new Date(issue.resolvedAt)) / (1000 * 60 * 60 * 24)
+    : Infinity;
+  if (daysSinceResolved > REOPEN_WINDOW_DAYS) {
+    return res.status(400).json({ message: `Reopen window has passed (issues can only be reopened within ${REOPEN_WINDOW_DAYS} days of being marked Resolved).` });
+  }
+
+  issue.status = "In Progress";
+  issue.resolvedAt = null;
+  issue.resolutionPhoto = "";
+  issue.reopenHistory.push({ reopenedBy: req.user._id, reopenedByName: req.user.name, reason });
+  await issue.save();
+
+  const populated = await issue.populate("reporter", "name");
+  res.json(withPriority(populated));
 });
 
 module.exports = router;

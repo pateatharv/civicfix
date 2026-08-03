@@ -19,7 +19,7 @@ export default function MapView() {
       <h1 className="page-title">Issue map</h1>
       <p className="page-sub">Every open report in one view — click a pin for details.</p>
 
-      <div className="map-frame">
+      <div className="map-frame full-map-frame">
         <MapContainer center={center} zoom={13} style={{ height: "560px", width: "100%", borderRadius: "12px" }}>
           <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           {issues.map((issue) => (

@@ -31,6 +31,7 @@ export default function PhotoUpload({ value, onChange, label = "Add a photo" }) 
         </div>
       ) : (
         <label className="photo-upload-box">
+          <span className="upload-icon">📷</span>
           <span>{label}</span>
           <input type="file" accept="image/*" onChange={handleFile} hidden />
         </label>

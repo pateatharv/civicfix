@@ -16,6 +16,16 @@ const SEVERITY_WEIGHTS = {
   "Other": 3,
 };
 
+// SLA — expected resolution window per priority tier. This is what makes
+// "priority" mean something concrete instead of just a label: every tier
+// has a deadline, and blowing past it is visible to everyone on the feed.
+const SLA_DAYS = {
+  Critical: 3,
+  High: 5,
+  Medium: 10,
+  Low: 15,
+};
+
 function scoreIssue(issue) {
   const severity = SEVERITY_WEIGHTS[issue.category] ?? 3;
   const upvotes = (issue.upvotes || []).length;
@@ -30,7 +40,17 @@ function scoreIssue(issue) {
   else if (score >= 38) tier = "High";
   else if (score >= 22) tier = "Medium";
 
-  return { score, tier, daysOpen };
+  const slaDays = SLA_DAYS[tier];
+  // Resolved issues are never "overdue" going forward — but we still record
+  // whether they blew the SLA, useful for the authority's own track record.
+  const isResolved = issue.status === "Resolved";
+  const daysForSla = isResolved && issue.resolvedAt
+    ? Math.floor((new Date(issue.resolvedAt) - new Date(issue.createdAt)) / (1000 * 60 * 60 * 24))
+    : daysOpen;
+  const isOverdue = daysForSla > slaDays;
+  const daysRemaining = slaDays - daysForSla;
+
+  return { score, tier, daysOpen, slaDays, isOverdue, daysRemaining };
 }
 
-module.exports = { scoreIssue, SEVERITY_WEIGHTS };
+module.exports = { scoreIssue, SEVERITY_WEIGHTS, SLA_DAYS };

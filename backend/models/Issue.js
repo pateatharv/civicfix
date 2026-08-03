@@ -36,6 +36,15 @@ const issueSchema = new mongoose.Schema(
     possibleDuplicateOf: [{ type: mongoose.Schema.Types.ObjectId, ref: "Issue" }],
     priorityScore: { type: Number, default: 0 },
     priorityTier: { type: String, enum: ["Low", "Medium", "High", "Critical"], default: "Low" },
+    resolvedAt: { type: Date, default: null }, // when it was actually marked Resolved — used for SLA + reopen window
+    reopenHistory: [
+      {
+        reopenedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        reopenedByName: { type: String },
+        reason: { type: String },
+        reopenedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );
